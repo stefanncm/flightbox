@@ -144,11 +144,28 @@ static id Films(void) {
     [self say:@"Saving" number:0 dot:UIColor.systemYellowColor];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (FXScreenshotPage() ? 25 : 8) * NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
         if (mine != self->_turn) return;
-        self->_saving = NO; BOOL good = NO;
-        @try { NSString *moved = FXRecordEnd(); UIPasteboard.generalPasteboard.string = [NSString stringWithFormat:@"%@\nvideo %@\n%@\n", Text(), film, moved]; good = YES; } @catch (NSException *e) {}
-        [self->_done notificationOccurred:good ? UINotificationFeedbackTypeSuccess : UINotificationFeedbackTypeError];
-        [self say:good ? @"Copied" : @"Failed" number:0 dot:good ? UIColor.systemGreenColor : UIColor.systemOrangeColor];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ if (mine == self->_turn) [self rest]; });
+        NSString *own = nil, *text = nil;
+        @try { own = FXRecordEnd(); text = Text(); } @catch (NSException *e) { own = [NSString stringWithFormat:@"%@\n%@ %@", own, e.name, e.reason]; }
+        NSOrderedSet *apps = FXRecordApps(); NSDate *since = FXRecordSince(); __block BOOL over = NO;
+        void (^done)(BOOL) = ^(BOOL good) {   // on the main thread, once
+            if (over || mine != self->_turn) return;
+            over = YES; self->_saving = NO;
+            [self->_done notificationOccurred:good ? UINotificationFeedbackTypeSuccess : UINotificationFeedbackTypeError];
+            [self say:good ? @"Copied" : @"Failed" number:0 dot:good ? UIColor.systemGreenColor : UIColor.systemOrangeColor];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ if (mine == self->_turn) [self rest]; });
+        };
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ @autoreleasepool {
+            BOOL good = NO, clipped = NO;
+            @try {
+                NSString *others = FXRecordOthers(apps, since, &clipped), *all = [NSString stringWithFormat:@"%@\nvideo %@\n%@%@\n", text, film, own, others];
+                // The last one also as a file, for Filza.
+                [all writeToFile:@"/var/mobile/Documents/flightbox-last.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
+                if (!clipped) UIPasteboard.generalPasteboard.string = all;
+                good = YES;
+            } @catch (NSException *e) {}
+            dispatch_async(dispatch_get_main_queue(), ^{ done(good); });
+        } });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 12 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ done(NO); });   // whatever it waits for, the circle can be used again
     });
 }
 @end

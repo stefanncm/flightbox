@@ -22,7 +22,10 @@ void FXStartRecorder(void);   // in every process with something to see
 void FXRecordBegin(void);     // SpringBoard: also asks all the others
 void FXRecordFront(void);
 void FXRecordStop(void);      // then, a moment later, the text of all
-NSString *FXRecordEnd(void);
+NSString *FXRecordEnd(void);    // its own part
+NSOrderedSet<NSString *> *FXRecordApps(void);
+NSDate *FXRecordSince(void);
+NSString *FXRecordOthers(NSOrderedSet<NSString *> *apps, NSDate *since, BOOL *clipped);   // not on the main thread. clipped: the page of a screenshot only got as far as the clipboard
 BOOL FXScreenshotPage(void);  // it took part, and needs a moment longer
 
 void FXStartFingers(void);

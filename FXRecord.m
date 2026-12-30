@@ -197,7 +197,7 @@ static NSString *End(void) {
 // ---------------------------------------------------------------- the app ---
 
 // The page of a screenshot is a process of its own that gave nothing at first: how far it came is told in single bits, which
-// need no file, and its part is also laid on the clipboard, which the report takes a moment later anyway.
+// need no file, and its part is also laid on the clipboard: if no file of it is found, the report leaves that there.
 static void Mark(int bit) { if (sShot) @try { uint64_t s = FXGet(kShot); if (!(s >> bit & 1)) FXSet(kShot, s | 1ULL << bit); } @catch (NSException *e) {} }
 
 static BOOL Shown(void) {   // helpers wait in the background with their pages ready
@@ -227,6 +227,8 @@ static void Hand(void) {
     @try { s = [NSString stringWithFormat:@"%@\n%@", Notes(), s]; } @catch (NSException *e) { s = [NSString stringWithFormat:@"%@ %@\n%@", e.name, e.reason, s]; }
     if (sShot) @try { UIPasteboard.generalPasteboard.string = [NSString stringWithFormat:@"%@\n%@\nits folder %@\n", kFile, s, NSTemporaryDirectory()]; Mark(8); } @catch (NSException *e) {}
     if ([s writeToFile:[NSTemporaryDirectory() stringByAppendingPathComponent:kFile] atomically:YES encoding:NSUTF8StringEncoding error:nil]) Mark(9);
+    else if (sShot) for (NSString *d in @[ NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject ?: @"/", NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject ?: @"/", @"/var/mobile/tmp" ])
+        if ([s writeToFile:[d stringByAppendingPathComponent:kFile] atomically:YES encoding:NSUTF8StringEncoding error:nil]) { Mark(9); break; }
     // Sileo and others of the jailbreak have no folder of their own, and theirs may be anywhere.
     if ([NSBundle.mainBundle.bundlePath hasSuffix:@".app"] && ![NSTemporaryDirectory() containsString:@"/Containers/Data/"])
         [s writeToFile:[@"/var/tmp" stringByAppendingPathComponent:kFile] atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -289,31 +291,34 @@ void FXRecordBegin(void) {
     sApps = [NSMutableOrderedSet new]; sSince = [NSDate dateWithTimeIntervalSinceNow:-1]; Begin(); FXRecordFront(); Tell(1); }
 void FXRecordStop(void) { FXRecordFront(); Tell(0); }   // the apps need a moment to write
 BOOL FXScreenshotPage(void) { return FXGet(kShot) >> 6 & 1; }
-NSString *FXRecordEnd(void) {
-    NSMutableString *all = [NSMutableString stringWithString:End() ?: @""];
-    // Each left its part in its own folder.
-    NSFileManager *m = NSFileManager.defaultManager; NSMutableArray<NSString *> *at = [@[ @"/var/mobile/tmp", @"/var/tmp", @"/tmp", NSTemporaryDirectory() ] mutableCopy];   // those of iOS without one
+NSString *FXRecordEnd(void) { return End(); }
+// What the others left, each in its own folder. Not on the main thread: SpringBoard must never stand still for it.
+// Nothing here may read the clipboard: iOS can ask for permission first, SpringBoard itself would have to show the
+// question, and it waited for its own answer until iOS ended it (1.0.0, screenshot page).
+NSString *FXRecordOthers(NSOrderedSet<NSString *> *apps, NSDate *since, BOOL *clipped) {
+    NSFileManager *m = NSFileManager.defaultManager; NSMutableArray<NSString *> *at = [@[ @"/var/mobile/tmp", @"/var/tmp", @"/tmp", @"/var/mobile/Library/Caches", @"/var/mobile/Documents", NSTemporaryDirectory() ] mutableCopy];   // those of iOS without one
     for (NSString *k in @[ @"Application", @"PluginKitPlugin", @"InternalDaemon" ]) {
         NSString *d = [@"/var/mobile/Containers/Data/" stringByAppendingString:k];
-        for (NSString *n in [m contentsOfDirectoryAtPath:d error:nil]) [at addObject:[NSString stringWithFormat:@"%@/%@/tmp", d, n]];
+        for (NSString *n in [m contentsOfDirectoryAtPath:d error:nil]) for (NSString *w in @[ @"tmp", @"Library/Caches", @"Documents" ]) [at addObject:[NSString stringWithFormat:@"%@/%@/%@", d, n, w]];
     }
-    NSMutableString *found = [NSMutableString new];
+    NSMutableString *all = [NSMutableString new], *found = [NSMutableString new];
     for (NSString *d in at) @try {
         NSString *f = [d stringByAppendingPathComponent:kFile]; NSDate *made = [m attributesOfItemAtPath:f error:nil].fileModificationDate;
         if (!made) continue;
-        NSString *s = [made compare:sSince] == NSOrderedAscending ? nil : [NSString stringWithContentsOfFile:f encoding:NSUTF8StringEncoding error:nil];
+        NSString *s = [made compare:since] == NSOrderedAscending ? nil : [NSString stringWithContentsOfFile:f encoding:NSUTF8StringEncoding error:nil];
         [m removeItemAtPath:f error:nil];
         if (s && ![found containsString:s]) [found appendFormat:@"\n==== in an app\n%@", s];
     } @catch (NSException *e) {}
     uint64_t shot = FXGet(kShot);
     if (shot) {
-        NSString *s = shot >> 8 & 1 ? UIPasteboard.generalPasteboard.string : nil;
-        if ([s hasPrefix:kFile] && ![found containsString:@"recorded by com.apple.ScreenshotServicesService"]) [found appendFormat:@"\n==== in an app\n%@", s];
+        *clipped = shot >> 8 & 1 && ![found containsString:@"recorded by com.apple.ScreenshotServicesService"];
         [all appendFormat:@"\nscreenshot page:"]; int i = 0;
         for (NSString *n in @[ @"loaded", @"-", @"-", @"asked", @"active", @"windows", @"began", @"ended", @"clipboard", @"file" ]) [all appendFormat:@" %@ %d", n, (int)(shot >> i++ & 1)];
         [all appendString:@"\n"];
     } else [all appendString:@"\nscreenshot page: no sign of Flightbox there\n"];
-    for (NSString *b in sApps) if (![found containsString:[@"recorded by " stringByAppendingString:b]]) [all appendFormat:@"\n==== %@: nothing from it (it can't get in there, or it was closed)\n", b];
+    for (NSString *b in apps) if (![found containsString:[@"recorded by " stringByAppendingString:b]]) [all appendFormat:@"\n==== %@: nothing from it (it can't get in there, or it was closed)\n", b];
     [all appendString:found];
     return all;
 }
+NSOrderedSet<NSString *> *FXRecordApps(void) { return [sApps copy]; }
+NSDate *FXRecordSince(void) { return sSince; }
