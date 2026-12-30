@@ -30,3 +30,35 @@ Description: A recorder for people who make tweaks: a floating circle films the 
 Author: stefanncm
 Name: Flightbox
 
+Package: com.stefanncm.flightbox
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Maintainer: stefanncm
+Installed-Size: 640
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.4)
+Filename: debs/Flightbox_1.0.1_rootless_iphoneos-arm64.deb
+Size: 95148
+MD5sum: 68e2d41e80c7b925195601a0cc04b157
+SHA1: df22f8d2bbcf85582e52f0ce5025c81dabf546fe
+SHA256: 32c0bc7e0dafe2cc66d6652e12796b960c9ba6ec5ae4e6f580feb823aa3a7867
+Section: Tweaks
+Description: A recorder for people who make tweaks: a floating circle films the screen and writes down what moves, on the system screens and in the open app. The report is copied, ready to paste. iOS 15.0 - 17.3.1, so far only for testing.
+Author: stefanncm
+Name: Flightbox
+
+Package: com.stefanncm.flightbox
+Version: 1.0.1
+Architecture: iphoneos-arm64e
+Maintainer: stefanncm
+Installed-Size: 640
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.4)
+Filename: debs/Flightbox_1.0.1_roothide_iphoneos-arm64e.deb
+Size: 94792
+MD5sum: f3a0fbb58d34cdf26b8348308495a834
+SHA1: 229b7dd14c5b384aacd853a7a17dbfdd1c99f61a
+SHA256: 0c1d38131557bf5619776b3f7db90b1f2b817a3153e208f06e1201c9331cb908
+Section: Tweaks
+Description: A recorder for people who make tweaks: a floating circle films the screen and writes down what moves, on the system screens and in the open app. The report is copied, ready to paste. iOS 15.0 - 17.3.1, so far only for testing.
+Author: stefanncm
+Name: Flightbox
+
