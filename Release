@@ -1,0 +1,33 @@
+Architectures: iphoneos-arm64 iphoneos-arm64e
+Codename: ios
+Components: main
+Date: Wed, 30 Dec 2026 08:06:32 +0000
+Description: Flightbox - a recorder for people who make tweaks, for iOS 15 - 17.3.1 (Dopamine & RootHide)
+Label: Flightbox
+Origin: Flightbox
+Suite: stable
+Version: 1.0
+MD5Sum:
+ 33e72a2f87967c95e8e2693776f8abdd             1480 Packages
+ 832c4fb0a5866b057caea85363fb322c              769 Packages.bz2
+ 3d3c4f807668c44731d7d07cb0d53cfe              643 Packages.gz
+ d730cdbdb62391fde7780fa33db3e5ce              712 Packages.xz
+ b1b95b7c3db5fa0e32f34826943b48a5              625 Packages.zst
+SHA1:
+ 592a2ecc3ac9033d08731d353f0f7bad53b33b0a             1480 Packages
+ a521cae4cec8166dce0d888696f420126d9f1f79              769 Packages.bz2
+ ab780926df922e676734d6e828e55b8097ee6685              643 Packages.gz
+ cfc9878a7ddcefb84f98150f6bc363bdf1ead50d              712 Packages.xz
+ 14669ece5a034c532e24290d7490d16e4859aeda              625 Packages.zst
+SHA256:
+ 277e51518cba9f2264572057d6cbd63c8ac8ea4c8aff8cf88c6c526487814ace             1480 Packages
+ 9fb2603a66f264bc8971ea82552e6ddec4fe9a21f2a7b9c0fd0c7f90e42e1bd5              769 Packages.bz2
+ a1c973783c3b79decfb58e27c81d7c40d4518380b327835dd2b1533a28c8b39d              643 Packages.gz
+ ced50d21c7c749b8c6dba86ae4fc4809bbb9b704525489eb2668fe179b3c5e96              712 Packages.xz
+ 2df937d57057e094872a2216c2400829273a63bfbbbbc3ed1fe3e5c362e9387b              625 Packages.zst
+SHA512:
+ 2909e1d619fe529152f5359383a61eed5623c853569279c8d274924cec3bc029f62a961a58094dd53e4e0537340cf0f6b685f69c971b9429615a5b71c6a0e883             1480 Packages
+ e0bd0c5e52f1ce6f48d4cc14d8024c4f4acdfa214f27ca412c2eed17c5e3eb803c3da122cf91817aba94ec5f162da2ead82320d8f87fcb1fbb8539b53c38d458              769 Packages.bz2
+ f112fdc793230f1cf462089995e713db307425fe5a0360796031b8ede6aab7ecf5168e045662d8632c022c1b5f46da7833545e8ffcb48c66da6bd725f5997fa3              643 Packages.gz
+ 1b0bc3876cc082a98be68ded785c2a00a5ce410d9ca79e42ab1c04e13ea859e379ac05e8f3190cc1f0df80827773f1f5faa7ba03fae67e6193cc449f00fd34cf              712 Packages.xz
+ 453996e1ecff67358d36ab0f98e8e382df18bd29cf0fa5c45dc7f144d2aed4d81a1d0d5a9b97976a7ce0c4a3bd3d3ab0b72a71235d0d94a7a03513e4805bc64f              625 Packages.zst
