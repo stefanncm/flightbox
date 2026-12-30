@@ -1,0 +1,9 @@
+Package: com.stefanncm.flightbox
+Name: Flightbox
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: A recorder for people who make tweaks: a floating circle films the screen and writes down what moves, on the system screens and in the open app. The report is copied, ready to paste. iOS 15.0 - 17.3.1, so far only for testing.
+Maintainer: stefanncm
+Author: stefanncm
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.4)
